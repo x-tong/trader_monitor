@@ -15,6 +15,10 @@
 - **前端**: Vue 3 + Vite
 - **部署**: Docker Compose
 
+### 环境
+- **Python虚拟化**: uv
+- **容器**: orb-stack(docker)
+
 ### 核心模块
 - `src/adapters/` - 平台适配器（OKX, Binance, Hyperliquid）
 - `src/services/` - 监控服务、变动检测
