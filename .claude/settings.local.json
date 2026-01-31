@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv sync:*)",
+      "Bash(uv run pytest:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nfeat: 添加 Web 界面和 Telegram Bot 管理交易员功能\n\n- Web 界面添加交易员表单（平台选择、UID、名称）\n- Web 界面添加删除交易员按钮\n- Telegram Bot 添加 /add 命令添加交易员\n- Telegram Bot 添加 /remove 命令删除交易员\n- 修复 greenlet 依赖缺失问题\n- 修复 API 测试 mock 数据库依赖\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")"
+    ]
+  }
+}

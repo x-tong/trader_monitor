@@ -35,9 +35,49 @@ const traders = ref<Trader[]>([])
 const changes = ref<PositionChange[]>([])
 let ws: WebSocket | null = null
 
+// 添加交易员表单
+const showAddForm = ref(false)
+const newTrader = ref({
+  platform: 'okx',
+  platform_uid: '',
+  name: ''
+})
+const addError = ref('')
+
 async function fetchTraders() {
   const res = await fetch('/api/traders')
   traders.value = await res.json()
+}
+
+async function addTrader() {
+  addError.value = ''
+  if (!newTrader.value.platform_uid || !newTrader.value.name) {
+    addError.value = '请填写完整信息'
+    return
+  }
+  try {
+    const res = await fetch('/api/traders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newTrader.value)
+    })
+    if (!res.ok) {
+      const data = await res.json()
+      addError.value = data.detail || '添加失败'
+      return
+    }
+    newTrader.value = { platform: 'okx', platform_uid: '', name: '' }
+    showAddForm.value = false
+    fetchTraders()
+  } catch {
+    addError.value = '网络错误'
+  }
+}
+
+async function deleteTrader(id: number) {
+  if (!confirm('确定删除该交易员？')) return
+  await fetch(`/api/traders/${id}`, { method: 'DELETE' })
+  fetchTraders()
 }
 
 function connectWebSocket() {
@@ -88,13 +128,32 @@ function getChangeTypeLabel(type: string) {
     </header>
 
     <section class="traders">
-      <h2>监控中的交易员</h2>
+      <div class="section-header">
+        <h2>监控中的交易员</h2>
+        <button class="btn-add" @click="showAddForm = !showAddForm">
+          {{ showAddForm ? '取消' : '+ 添加交易员' }}
+        </button>
+      </div>
+
+      <div v-if="showAddForm" class="add-form">
+        <select v-model="newTrader.platform">
+          <option value="okx">OKX</option>
+          <option value="binance">Binance</option>
+          <option value="hyperliquid">Hyperliquid</option>
+        </select>
+        <input v-model="newTrader.platform_uid" placeholder="交易员 UID" />
+        <input v-model="newTrader.name" placeholder="备注名称" />
+        <button class="btn-submit" @click="addTrader">添加</button>
+        <div v-if="addError" class="error">{{ addError }}</div>
+      </div>
+
       <div v-if="traders.length === 0" class="empty">暂无交易员</div>
       <div v-for="trader in traders" :key="trader.id" class="trader-card">
         <div class="trader-header">
           <span class="status" :class="{ enabled: trader.enabled }">●</span>
           <strong>{{ trader.name }}</strong>
           <span class="platform">{{ trader.platform.toUpperCase() }}</span>
+          <button class="btn-delete" @click="deleteTrader(trader.id)">×</button>
         </div>
         <div class="positions">
           <div v-if="trader.positions.length === 0" class="no-position">暂无持仓</div>
@@ -232,5 +291,89 @@ h2 {
 
 .change-type {
   min-width: 80px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.section-header h2 {
+  margin-bottom: 0;
+}
+
+.btn-add {
+  background: #4ade80;
+  color: #1a1a2e;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.btn-add:hover {
+  background: #22c55e;
+}
+
+.add-form {
+  background: #16213e;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.add-form select,
+.add-form input {
+  background: #0f3460;
+  border: 1px solid #1e4976;
+  color: #eee;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.add-form input {
+  flex: 1;
+  min-width: 150px;
+}
+
+.btn-submit {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-submit:hover {
+  background: #2563eb;
+}
+
+.btn-delete {
+  background: transparent;
+  color: #f87171;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  margin-left: auto;
+  padding: 0 8px;
+}
+
+.btn-delete:hover {
+  color: #ef4444;
+}
+
+.error {
+  color: #f87171;
+  width: 100%;
+  font-size: 14px;
 }
 </style>

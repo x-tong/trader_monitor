@@ -11,3 +11,4 @@ dist/
 htmlcov/
 node_modules/
 web/dist/
+.idea/
